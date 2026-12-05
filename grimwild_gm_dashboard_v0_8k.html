@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grimwild GM Cockpit v0.8K</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#131b19;color:#efe9d8;font-family:system-ui,sans-serif}iframe{display:block;width:100%;height:100%;border:0}#failure{padding:22px;max-width:600px;margin:auto;line-height:1.5}</style></head><body>
+<div id="failure" role="status">Loading compact GM dashboard…</div>
+<script>
+(async()=>{
+ try{
+  // This presentation-only build retains the known-working v0.7E dashboard logic.
+  const response=await fetch('./grimwild_gm_dashboard_v0_7e.html',{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load the existing v0.7E dashboard ('+response.status+').');
+  let html=await response.text();
+  if(!html.includes('function makeCharacterCard')||!html.includes('className')||!html.includes('diceAdjust'))throw new Error('Unexpected v0.7E source; no changes applied.');
+  html=html.replaceAll('v0.7E','v0.8K').replaceAll('v0.5B','v0.8K');
+  // Keep the two dice types on one line and retain separate independent limits.
+  html=html.replace("controls.append(el('div','muted','Up to +3 bonus dice and +3 Thorns independently.'));",'');
+  html=html.replace("label.textContent=a?(relative?'Pending next roll': 'Legacy exact override pending; next adjustment replaces it.'):'No pending adjustment';",
+    "label.textContent=a?(relative?'':'Legacy exact override pending; next adjustment replaces it.'):'';");
+  html=html.replace("action.textContent=c.status==='retired'?'Restore character':'Archive character';",
+    "action.textContent=c.status==='retired'?'restore':'archive';");
+  html=html.replace("card.append(controls);card.append(el('button','archiveBtn','Archive character'));",
+    "card.append(controls);card.append(el('button','archiveBtn','archive'));");
+  // CSS-only compact layout. Archive stays below the controls, away from Details.
+  const css=`
+  .character.card{padding:10px 12px 9px;margin-bottom:8px}
+  .character .cardTop{align-items:flex-start}
+  .character .name{font-size:1.02rem}
+  .character .tag{margin:7px 0 3px;font-size:.64rem}
+  .character .text{font-size:.84rem;line-height:1.25}
+  .character .expand{padding:5px 9px;font-size:.79rem}
+  .character .extra{margin-top:8px;padding-top:7px}
+  .character .diceAdjust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:8px;padding-top:7px}
+  .character .diceAdjust[hidden]{display:none}
+  .character .diceAdjust .adjustRow{display:flex;align-items:center;justify-content:flex-start;gap:3px;flex:1 1 0;min-width:0;margin:0}
+  .character .diceAdjust .adjustLabel{flex:0 1 auto;white-space:nowrap;font-size:.69rem;margin-right:auto}
+  .character .diceAdjust .adjustValue{min-width:30px;font-size:.78rem}
+  .character .diceAdjust button[data-field]{min-width:25px;min-height:27px;width:25px;height:27px;padding:0;font-size:.85rem;border-radius:6px;flex:0 0 25px}
+  .character .diceAdjust .adjustStatus:empty{display:none}
+  .character .diceAdjust .adjustStatus{flex-basis:100%;min-height:0;margin:0;font-size:.7rem}
+  .character .diceAdjust .clearAdjust{margin:0;min-height:23px;padding:2px 7px}
+  .character .archiveBtn{display:block;margin:8px 0 0 auto;padding:3px 8px;font-size:.67rem;line-height:1.1;border-color:#607365;opacity:.82}
+  @media(max-width:430px){.character .diceAdjust{gap:6px}.character .diceAdjust .adjustRow{flex-basis:100%}.character .diceAdjust button[data-field]{min-width:29px;min-height:29px}}
+  `;
+  html=html.replace('</style>',css+'</style>');
+  const frame=document.createElement('iframe');frame.title='Grimwild GM Dashboard v0.8K';frame.setAttribute('referrerpolicy','same-origin');frame.srcdoc=html;
+  document.getElementById('failure').replaceWith(frame);
+ }catch(error){document.getElementById('failure').textContent='Dashboard could not load: '+error.message+' Open the v0.7E dashboard instead.';}
+})();
+</script></body></html>
