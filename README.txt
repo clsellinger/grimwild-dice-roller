@@ -1,1 +1,1 @@
-v0.7B: Publish Firestore rules first; then upload both HTML files. GM controls live on each owned character card; bonus dice and Thorns are nonnegative and apply once. Safety limits 1-15d6, 0-15 Thorns. Test with one approved player. Existing versions untouched.
+v0.7D: GM controls allow +0 to +3 bonus d6 AND 0 to 3 Thorns independently. The 15d6 roll safety cap and sticky player GM summary remain unchanged. No Firestore rules changes needed. Upload both HTML files.
