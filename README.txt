@@ -1,1 +1,1 @@
-v0.7D: GM controls allow +0 to +3 bonus d6 AND 0 to 3 Thorns independently. The 15d6 roll safety cap and sticky player GM summary remain unchanged. No Firestore rules changes needed. Upload both HTML files.
+v0.7E: GM-only archive/restore character buttons and hide unassigned characters by default. Does NOT infer online status from Firebase UID; offline players retain characters. No Firestore rules changes; upload dashboard HTML only.
