@@ -1,1 +1,1 @@
-Grimwild v0.6B: GM roll labels restored; player roll result moved into sticky footer. No Firestore rules changes. Upload both HTML files alongside existing versions. Test existing saved roll on GM dashboard first.
+v0.7B: Publish Firestore rules first; then upload both HTML files. GM controls live on each owned character card; bonus dice and Thorns are nonnegative and apply once. Safety limits 1-15d6, 0-15 Thorns. Test with one approved player. Existing versions untouched.
