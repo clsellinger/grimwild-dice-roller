@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Grimwild / Create Character v0.5C</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;background:#121b18;color:#f2eddf}*{box-sizing:border-box}body{margin:0;padding:22px 15px}main{max-width:520px;margin:auto}h1{font:700 1.7rem Georgia,serif;color:#c4e99d}.card{background:#23352d;border:1px solid #49614f;border-radius:15px;padding:17px;margin:14px 0}p{line-height:1.5;color:#b9c6b7}.field{display:block;margin:13px 0}.field span{display:block;margin-bottom:5px;font-size:.85rem}.field input{width:100%;padding:11px;background:#14241b;border:1px solid #61745d;color:white;border-radius:9px;font:inherit}.attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.attrs input{text-align:center;padding:9px 2px}button{background:#a6cc7b;color:#17231b;border:0;border-radius:10px;padding:13px 18px;font-weight:750;font-size:1rem;width:100%;margin-top:12px}button:disabled{opacity:.45}.muted{font-size:.82rem;color:#b9c6b7}#error{color:#ffb7a8;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style></head><body><main><h1>Grimwild / Create Character</h1><p>The Briar Road · v0.5C player onboarding test</p><section class="card"><strong>Player connection</strong><p id="status" role="status">Checking player identity…</p><p id="error" role="alert"></p></section><section class="card" id="form" hidden><h2>New character</h2><label class="field"><span>Character name</span><input id="name" maxlength="60" value="Brom" autocomplete="off"></label><label class="field"><span>Class / Path</span><input id="path" maxlength="60" value="Fighter" autocomplete="off"></label><h3>Attributes</h3><div class="attrs"><label class="field"><span>Brawn</span><input id="brawn" type="number" min="1" max="6" value="3"></label><label class="field"><span>Agility</span><input id="agility" type="number" min="1" max="6" value="1"></label><label class="field"><span>Wits</span><input id="wits" type="number" min="1" max="6" value="2"></label><label class="field"><span>Presence</span><input id="presence" type="number" min="1" max="6" value="2"></label></div><p class="muted">For this test, Backgrounds, Wises, Gear, Bonds and Talents start empty. We'll add them through the approved character editor later.</p><button id="create">Create my character</button><p id="feedback" role="status"></p></section><p class="muted">Creating a character does not grant GM privileges or change your existing dice roller. Keep this private browser window open during the test.</p></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInAnonymously} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyD-QVtIoO2TTy_7lvbR-Cm3b7aKZUZEocs',authDomain:'grimwild-companion.firebaseapp.com',projectId:'grimwild-companion',storageBucket:'grimwild-companion.firebasestorage.app',messagingSenderId:'1086234013587',appId:'1:1086234013587:web:c146c32549a374177fc266'};
+const SESSION='MMtypwmHC8Wmr6WyYkqI',app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let approved=false;
+async function check(user){
+  if(!user){$('status').textContent='Connecting anonymously…';try{await signInAnonymously(auth)}catch(e){$('error').textContent=e.message}return}
+  if(!user.isAnonymous){$('status').textContent='You are signed into a Google account. Open this page in a separate private browser window for the player test.';return}
+  try{
+    const membership=await getDoc(doc(db,'sessions',SESSION,'members',user.uid));
+    if(!membership.exists()){$('status').textContent='Not approved for this game. Use the joining page and obtain GM approval first.';return}
+    approved=true;
+    const ref=doc(db,'campaigns','briar-road-test','characters','player-'+user.uid);
+    const existing=await getDoc(ref);
+    if(existing.exists()){$('status').textContent=`Character already created: ${existing.data().name}. One self-created character is allowed per player in this test.`;return}
+    $('status').textContent=`Approved player: ${membership.data().displayName||'Player'}. Ready to create a character.`;
+    $('form').hidden=false;
+  }catch(e){$('status').textContent='Unable to verify membership.';$('error').textContent=`${e.code||'error'}: ${e.message}`}
+}
+onAuthStateChanged(auth,check);
+$('create').onclick=async()=>{
+ const user=auth.currentUser;if(!approved||!user?.isAnonymous)return;
+ const name=$('name').value.trim(),path=$('path').value.trim();const attributes={};
+ for(const k of ['brawn','agility','wits','presence']){const n=Number($(k).value);if(!Number.isInteger(n)||n<1||n>6){$('error').textContent='Enter whole-number attributes between 1 and 6.';return}attributes[k]=n}
+ if(!name){$('error').textContent='Enter a character name.';return}
+ $('create').disabled=true;$('error').textContent='';
+ try{
+  const ref=doc(db,'campaigns','briar-road-test','characters','player-'+user.uid);
+  await setDoc(ref,{name,path,ownerUid:user.uid,status:'active',attributes,backgrounds:[],wises:[],gear:[],bonds:[],talentIds:[],schemaVersion:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  $('feedback').textContent=`Created ${name}. Check the open GM dashboard; the new card should appear automatically.`;$('form').hidden=true;
+ }catch(e){$('error').textContent=`Character creation failed (${e.code||'unknown'}): ${e.message}`;$('create').disabled=false}
+};
+</script></body></html>
