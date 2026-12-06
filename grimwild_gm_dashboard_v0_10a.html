@@ -1,0 +1,361 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grimwild GM Cockpit v0.10A</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#efe9d8;background:#131b19}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}header{background:#1c3029;border-bottom:1px solid #42634d;padding:18px 24px;display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-family:Georgia,serif;font-size:1.6rem;margin:0}header small,.muted{color:#b6c5b5}.badge{background:#344d3d;color:#c3e5a2;padding:7px 12px;border-radius:20px;font-size:.8rem}.shell{display:grid;grid-template-columns:minmax(275px,1.05fr) minmax(310px,1.25fr) minmax(260px,.9fr);gap:16px;padding:18px;max-width:1600px;margin:auto}.column{min-width:0}h2{font-family:Georgia,serif;font-size:1.2rem;margin:4px 0 14px;color:#e8d8b7}.card{background:#22332c;border:1px solid #47604d;border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 4px 12px #0002}.character{border-left:4px solid #87b966}.cardTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.name{font-size:1.08rem;font-weight:750}.tag{font-size:.7rem;letter-spacing:.07em;color:#9acb7c;text-transform:uppercase;margin:12px 0 5px;font-weight:750}.text{font-size:.9rem;line-height:1.5}.expand{border:1px solid #67836b;border-radius:8px;background:#344c3b;color:#e9f4dc;padding:7px 10px}.extra{border-top:1px solid #50644f;margin-top:12px;padding-top:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}.stat{background:#17251e;padding:8px 2px;border-radius:8px}.stat strong{display:block;font-size:1.3rem;color:#c5e69d}.stat span{font-size:.7rem;color:#c5d2c3}.feed{max-height:calc(100vh - 160px);overflow-y:auto;padding-right:4px}.roll{border-left:4px solid #9ecb79}.roll.featured{padding:19px;border-left-color:#c9a46c}.outcome{font-family:Georgia,serif;font-size:1.45rem;font-weight:700;margin:8px 0}.featured .outcome{font-size:2rem}.perfect,.critical{color:#b7df8c}.messy{color:#e9c27e}.grim,.disaster{color:#ec998e}.dice{color:#e7dfc7;font-size:.86rem}.timestamp{font-size:.78rem;color:#a7b7a6}.control label{display:block;font-size:.84rem;color:#c9d6c7;margin:14px 0 5px}.control input{width:100%;background:#15241d;color:#f3ebdc;border:1px solid #61745d;border-radius:8px;padding:10px}.primary{background:#a6cc7b;color:#17231b;border:0;border-radius:9px;padding:11px 13px;font-weight:750;width:100%;margin-top:14px}.secondary{background:#4b5946;color:#f2eadb;border:1px solid #6b8065;border-radius:9px;padding:10px;width:100%;margin-top:9px}.notice{font-size:.82rem;color:#c2cbbf;line-height:1.5}.footer{max-width:1600px;margin:auto;padding:0 18px 25px;color:#9fb29e;font-size:.8rem}#error{color:#ffb7a8;overflow-wrap:anywhere}button:disabled{opacity:.5}@media(max-width:1050px){.shell{grid-template-columns:1fr 1fr}.controls{grid-column:1/-1}}@media(max-width:650px){.shell{display:block}.feed{max-height:540px}header{align-items:flex-start;flex-direction:column}}.approvalItem{border-top:1px solid #4f6554;padding:12px 0}.approvalItem:first-child{border-top:0}.approvalItem strong{display:block;overflow-wrap:anywhere}.approvalItem .muted{font-size:.72rem;overflow-wrap:anywhere;margin-top:3px}.approvalItem button{background:#a6cc7b;color:#17231b;border:0;border-radius:8px;padding:9px 13px;font-weight:750;margin-top:9px}.approvalItem button:disabled{opacity:.45}.approvalError{font-size:.83rem;color:#ffb7a8;overflow-wrap:anywhere}.badge{white-space:nowrap}.diceAdjust{margin-top:12px;border-top:1px solid #4b6751;padding-top:10px}.diceAdjust .adjustRow{display:flex;align-items:center;gap:7px;margin:7px 0}.diceAdjust .adjustLabel{flex:1;font-size:.83rem;color:#d4e4cc}.diceAdjust .adjustValue{min-width:45px;text-align:center;font-weight:800;color:#d6eaa8}.diceAdjust button{border:1px solid #789277;border-radius:8px;background:#344c3b;color:#f3eddf;min-width:34px;min-height:34px;font-weight:800}.diceAdjust button:disabled{opacity:.35}.diceAdjust .adjustStatus{font-size:.72rem;color:#e2c487;min-height:1em;overflow-wrap:anywhere}.diceAdjust .pending{color:#b9e598}.diceAdjust .clearAdjust{font-size:.73rem;padding:5px 8px;min-height:28px;margin-top:4px}.diceAdjust .clearAdjust[hidden]{display:none}.rosterTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:.78rem;color:#cbd8c8}.rosterTools label{display:flex;align-items:center;gap:6px}.rosterTools input{accent-color:#a6cc7b}.rosterTools button,.archiveBtn{background:#3c5142;color:#f3ebdc;border:1px solid #718b72;border-radius:8px;padding:6px 9px;font-size:.76rem}.archiveBtn{margin-top:9px}.archiveBtn:disabled{opacity:.45}.rosterInfo{font-size:.77rem;color:#b7cbb7;margin-bottom:9px}.rosterError{color:#ffb7a8;font-size:.8rem}
+.character.card{padding:10px 12px 9px;margin-bottom:8px}
+.character .tag{margin:7px 0 3px;font-size:.67rem}.character .text{font-size:.84rem;line-height:1.25}
+.character .cardActions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.character .cardMenu{position:relative}.character .cardMenu summary{list-style:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid #607365;border-radius:7px;background:#344c3b;color:#e9f4dc;font-size:1.3rem;cursor:pointer}
+.character .cardMenu summary::-webkit-details-marker{display:none}
+.character .cardMenu .archiveBtn{position:absolute;right:0;top:32px;z-index:20;width:max-content;margin:0;padding:9px 14px;background:#293e32;box-shadow:0 6px 14px #0008;font-size:.78rem}
+.character .diceAdjust{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:8px;padding-top:7px}
+.character .diceAdjust .adjustRow{display:flex;align-items:center;gap:3px;flex:1 1 0;min-width:0;margin:0}
+.character .diceAdjust .adjustLabel{flex:0 1 auto;white-space:nowrap;font-size:.7rem;margin-right:auto}
+.character .diceAdjust .adjustValue{min-width:29px;font-size:.78rem}
+.character .diceAdjust button[data-field]{min-width:26px;min-height:27px;width:26px;height:27px;padding:0;flex:0 0 26px}
+.character .diceAdjust .adjustStatus:empty{display:none}.character .diceAdjust .adjustStatus{flex-basis:100%;min-height:0}
+.rosterTools{margin-top:12px;padding-top:9px;border-top:1px solid #405849}
+.resourceBox{margin-top:12px;border-top:1px solid #536b56;padding-top:9px}
+.resourceRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:.83rem}
+.resourceButtons{display:flex;align-items:center;gap:9px}.resourceButtons button{min-width:29px;min-height:29px;padding:2px 7px;border:1px solid #6d8a69;border-radius:7px;background:#36503b;color:#fff}
+.resourceButtons button:disabled{opacity:.35}.resourceValue{min-width:30px;text-align:center;color:#c3e5a2}
+.resourceError{color:#ffb7a8;font-size:.78rem}
+@media(max-width:430px){.character .diceAdjust .adjustRow{flex-basis:100%}}
+
+.resourceBadges{font-size:.7rem;color:#e6ad9e;margin:3px 0}.resourceBadges[hidden]{display:none}
+.narrativeControls{margin-top:12px;border-top:1px solid #536b56;padding-top:7px}
+.narrativeGroup{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 10px}
+.narrativeButton{font-size:.73rem;padding:6px 8px;border-radius:7px;background:#34503d;color:#f3ebdc;border:1px solid #617b64}
+.narrativeConditions{display:grid;gap:6px;margin:6px 0 10px}.narrativeConditions input,.narrativeConditions textarea,.narrativeConditions select{background:#14271d;color:#fff;border:1px solid #637d65;border-radius:7px;padding:7px;font:inherit;font-size:.8rem;max-width:100%}
+.conditionRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem}
+.marked{color:#f47c78!important;text-decoration:underline;text-decoration-style:dotted}
+.character.undead{background:#26382f!important;border-color:#68564b!important;filter:saturate(.78)}
+.helpRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #4b604d;font-size:.8rem}.helpRow button{padding:5px 9px;font-size:.75rem}.helpDieBadge{margin-top:7px;border:1px solid #789b6d;border-radius:7px;padding:7px;background:#334936;color:#d3ecba;font-size:.82rem}</style></head><body>
+<header><div><h1>Grimwild <span style="color:#9fc87e">/ GM Cockpit</span></h1><small>The Briar Road · v0.10A · Per-character dice controls</small></div><span class="badge" id="connection">Connecting…</span></header>
+<main class="shell"><section class="column"><h2>Characters</h2><div class="rosterTools"><label><input type="checkbox" id="showUnassigned"> Show unassigned</label><button id="showArchived" type="button">Show archived</button></div><div class="rosterInfo" id="rosterInfo"></div><div class="rosterError" id="rosterError" role="alert"></div><div id="characters"></div><p class="notice">Live campaign roster. Active characters appear automatically; retired characters remain stored but hidden.</p></section><section class="column"><h2>Live roll history</h2><div class="feed" id="feed" aria-live="polite"><div class="card muted">Sign in to load the session.</div></div></section><section class="column controls"><h2>GM controls</h2><div class="card control"><div class="name">Authentication</div><p class="notice" id="account">Checking account…</p><button class="primary" id="login" hidden>Sign in with Google</button><button class="secondary" id="logout" hidden>Sign out</button></div><div class="card control" id="approvalCard">
+<div class="cardTop"><div class="name">Player approvals</div><span id="approvalCount" class="badge">0 pending</span></div>
+<p class="notice">New joining requests appear here automatically. Approve players without leaving the dashboard.</p>
+<div id="approvalList" aria-live="polite"><p class="notice">Sign in as GM to view requests.</p></div>
+<p id="approvalError" class="approvalError" role="alert"></p>
+</div><div class="card control"><div class="name">Live connection test</div><p class="notice">Creates a real test roll in The Briar Road. It should appear instantly in the centre feed. This is a GM-generated test, not a player roll.</p><label for="tester">Test character name</label><input id="tester" maxlength="40" value="Elara"><button class="primary" id="roll" disabled>Send test roll</button><p id="error" role="alert"></p></div><div class="card"><div class="name">GM next-roll controls</div><p class="notice">Coming in the player-connectivity stage. No overrides are sent from this prototype.</p></div><div class="card"><div class="name">Future GM Pools</div><p class="notice">Reserved for diminishing faction and environmental dice pools.</p></div></section></main><div class="footer">The first two rolls are enlarged; older rolls scroll within the centre panel. Only the eight newest rolls are loaded in v0.5B.</div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {getFirestore,doc,collection,addDoc,query,where,orderBy,limit,onSnapshot,writeBatch,runTransaction,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyD-QVtIoO2TTy_7lvbR-Cm3b7aKZUZEocs',authDomain:'grimwild-companion.firebaseapp.com',projectId:'grimwild-companion',storageBucket:'grimwild-companion.firebasestorage.app',messagingSenderId:'1086234013587',appId:'1:1086234013587:web:c146c32549a374177fc266'};
+const SESSION='MMtypwmHC8Wmr6WyYkqI',GM='XZK853k6DYWZPSsIXA66UtWtJ172';const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let unsubscribe=null;
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
+let approvalUnsubscribe=null;
+const approvalInFlight=new Set();
+function clearApprovals(message){
+  if(approvalUnsubscribe){approvalUnsubscribe();approvalUnsubscribe=null}
+  approvalInFlight.clear();
+  $('approvalCount').textContent='0 pending';
+  $('approvalList').replaceChildren(el('p','notice',message));
+  $('approvalError').textContent='';
+}
+function showApprovals(snapshot){
+  const host=$('approvalList');host.replaceChildren();
+  $('approvalCount').textContent=`${snapshot.size} pending`;
+  if(snapshot.empty){host.append(el('p','notice','No pending joining requests.'));return}
+  for(const request of snapshot.docs){
+    const record=request.data(),row=el('div','approvalItem');
+    const name=el('strong','',String(record.displayName||'Unnamed player'));
+    const uid=el('div','muted',`Player UID: ${request.id}`);
+    const btn=el('button','','Approve');
+    const id=request.id;
+    btn.disabled=approvalInFlight.has(id);
+    btn.onclick=async()=>{
+      if(auth.currentUser?.uid!==GM||approvalInFlight.has(id))return;
+      approvalInFlight.add(id);btn.disabled=true;btn.textContent='Approving…';$('approvalError').textContent='';
+      try{
+        // Atomic membership creation and request approval; the existing Firestore rules already permit GM writes.
+        const batch=writeBatch(db);
+        batch.set(doc(db,'sessions',SESSION,'members',id),{
+          playerUid:id,displayName:String(record.displayName||'Player'),approvedAt:serverTimestamp(),approvedBy:GM
+        });
+        batch.update(request.ref,{status:'approved'});
+        await batch.commit();
+        btn.textContent='Approved';
+      }catch(error){
+        $('approvalError').textContent=`Could not approve ${record.displayName||'player'} (${error.code||'error'}): ${error.message}`;
+        btn.textContent='Approve';btn.disabled=false;
+      }finally{approvalInFlight.delete(id)}
+    };
+    row.append(name,uid,btn);host.append(row);
+  }
+}
+function watchApprovals(){
+  clearApprovals('Loading joining requests…');
+  const requests=query(collection(db,'sessions',SESSION,'joinRequests'),where('status','==','pending'));
+  approvalUnsubscribe=onSnapshot(requests,showApprovals,error=>{
+    $('approvalError').textContent=`Joining request listener failed (${error.code||'error'}): ${error.message}`;
+    $('approvalList').replaceChildren(el('p','notice','Could not load requests.'));
+  });
+}
+let characterUnsubscribe=null;
+const expandedCharacterIds=new Set();
+const characterCards=new Map();
+let lastRoster=null;let archivedVisible=false;let archiveBusy=new Set();
+async function archiveCharacter(id,name){
+ if(auth.currentUser?.uid!==GM||archiveBusy.has(id))return;
+ if(!window.confirm(`Archive ${name}? This hides the card but preserves character details, Bonds and roll history. You can restore it later.`))return;
+ archiveBusy.add(id);$('rosterError').textContent='';
+ try{await updateDoc(doc(db,'campaigns','briar-road-test','characters',id),{status:'retired',updatedAt:serverTimestamp()})}
+ catch(e){$('rosterError').textContent=`Could not archive ${name}: ${e.message}`}
+ finally{archiveBusy.delete(id)}
+}
+async function restoreCharacter(id,name){
+ if(auth.currentUser?.uid!==GM||archiveBusy.has(id))return;
+ archiveBusy.add(id);$('rosterError').textContent='';
+ try{await updateDoc(doc(db,'campaigns','briar-road-test','characters',id),{status:'active',updatedAt:serverTimestamp()})}
+ catch(e){$('rosterError').textContent=`Could not restore ${name}: ${e.message}`}
+ finally{archiveBusy.delete(id)}
+}
+$('characters').insertAdjacentElement('afterend',$('rosterInfo'));$('rosterInfo').insertAdjacentElement('afterend',document.querySelector('.rosterTools'));
+$('showUnassigned').onchange=()=>{if(lastRoster)showRoster(lastRoster)};
+$('showArchived').onclick=()=>{archivedVisible=!archivedVisible;$('showArchived').textContent=archivedVisible?'Hide archived':'Show archived';if(lastRoster)showRoster(lastRoster)};
+
+const adjustmentSubscriptions=new Map();
+const adjustmentStates=new Map();
+const adjustmentBusy=new Set();
+function adjustmentRef(uid){return doc(db,'sessions',SESSION,'adjustments',uid)}
+function clearAdjustmentSubscriptions(){for(const unsub of adjustmentSubscriptions.values())unsub();adjustmentSubscriptions.clear();adjustmentStates.clear();adjustmentBusy.clear()}
+function syncAdjustmentSubscriptions(activeUids){
+  for(const [uid,unsub] of adjustmentSubscriptions){if(!activeUids.has(uid)){unsub();adjustmentSubscriptions.delete(uid);adjustmentStates.delete(uid)}}
+  for(const uid of activeUids){if(adjustmentSubscriptions.has(uid))continue;
+    adjustmentSubscriptions.set(uid,onSnapshot(adjustmentRef(uid),snap=>{
+      const a=snap.exists()&&snap.data().status==='pending'?snap.data():null;
+      adjustmentStates.set(uid,a);renderAdjustmentForUid(uid);
+    },err=>{adjustmentStates.set(uid,null);for(const card of characterCards.values())if(card.dataset.ownerUid===uid){const label=card.querySelector('.adjustStatus');if(label)label.textContent='Adjustment connection error: '+err.message}}));
+  }
+}
+function renderAdjustmentForUid(uid){
+  for(const card of characterCards.values()){
+    if(card.dataset.ownerUid!==uid)continue;
+    const a=adjustmentStates.get(uid),relative=a?.mode==='relative',bonus=relative?a.bonusDice:0,thorns=relative?a.thorns:0;
+    const control=card.querySelector('.diceAdjust');if(!control)continue;
+    control.querySelector('.bonusValue').textContent='+'+bonus+'d';
+    control.querySelector('.thornValue').textContent=thorns+'t';
+    const label=control.querySelector('.adjustStatus');
+    label.textContent=a?(relative?'':'Legacy exact override pending') : '';
+    label.classList.toggle('pending',!!a);
+    control.querySelector('.clearAdjust').hidden=!a;
+    for(const b of control.querySelectorAll('button[data-field]')){
+      const value=b.dataset.field==='bonusDice'?bonus:thorns;
+      b.disabled=adjustmentBusy.has(uid)||(Number(b.dataset.delta)<0&&value===0)||(Number(b.dataset.delta)>0&&(value>=3));
+    }
+  }
+}
+async function changeAdjustment(uid,field,delta){
+  if(auth.currentUser?.uid!==GM||!uid||adjustmentBusy.has(uid))return;
+  adjustmentBusy.add(uid);renderAdjustmentForUid(uid);
+  try{
+    const ref=adjustmentRef(uid);
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref),a=snap.exists()&&snap.data().status==='pending'&&snap.data().mode==='relative'?snap.data():null;
+      const next={bonusDice:a?.bonusDice??0,thorns:a?.thorns??0};
+      next.bonusDice=Math.min(3,Math.max(0,next.bonusDice));next.thorns=Math.min(3,Math.max(0,next.thorns));next[field]=Math.max(0,Math.min(3,next[field]+delta));
+      if(next.bonusDice===0&&next.thorns===0){if(snap.exists())tx.delete(ref);return}
+      tx.set(ref,{playerUid:uid,mode:'relative',bonusDice:next.bonusDice,thorns:next.thorns,
+        status:'pending',revision:crypto.randomUUID(),updatedAt:serverTimestamp(),setBy:GM});
+    });
+  }catch(e){for(const card of characterCards.values())if(card.dataset.ownerUid===uid)card.querySelector('.adjustStatus').textContent='Save failed: '+e.message}
+  finally{adjustmentBusy.delete(uid);renderAdjustmentForUid(uid)}
+}
+async function clearAdjustment(uid){if(auth.currentUser?.uid!==GM||adjustmentBusy.has(uid))return;adjustmentBusy.add(uid);try{await runTransaction(db,async tx=>{const ref=adjustmentRef(uid),snap=await tx.get(ref);if(snap.exists())tx.delete(ref)})}catch(e){for(const card of characterCards.values())if(card.dataset.ownerUid===uid)card.querySelector('.adjustStatus').textContent=e.message}finally{adjustmentBusy.delete(uid);renderAdjustmentForUid(uid)}}
+
+function setText(root, selector, value){const target=root.querySelector(selector);if(target&&target.textContent!==value)target.textContent=value;}
+const resourceBusy=new Set();
+function renderResources(card,data){
+ const counters=data.resourceState?.counters||{spark:0,thread:2};
+ for(const key of ['spark','thread']){
+   const value=counters[key]??(key==='thread'?2:0);
+   const label=card.querySelector('.resourceValue[data-resource="'+key+'"]');if(label)label.textContent=value+'/2';
+   for(const button of card.querySelectorAll('.resourceButton[data-resource="'+key+'"]')){
+     const delta=Number(button.dataset.delta);
+     button.disabled=resourceBusy.has(card.dataset.characterId)||(delta<0?value<=0:value>=2);
+   }
+ }
+}
+async function changeResource(card,key,delta){
+ if(auth.currentUser?.uid!==GM)return;
+ const id=card.dataset.characterId;if(!id||resourceBusy.has(id))return;
+ resourceBusy.add(id);card.querySelector('.resourceError').textContent='';
+ for(const b of card.querySelectorAll('.resourceButton'))b.disabled=true;
+ try{
+  const ref=doc(db,'campaigns','briar-road-test','characters',id);
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);if(!snap.exists())throw new Error('Character not found');
+   const old=snap.data().resourceState||{schemaVersion:1,revision:0,counters:{spark:0,thread:2},events:[]};
+   const before=old.counters?.[key]??(key==='thread'?2:0);
+   const after=Math.max(0,Math.min(2,before+delta));if(before===after)return;
+   const counters={spark:old.counters?.spark??0,thread:old.counters?.thread??2,[key]:after};
+   const events=(old.events||[]).slice(-19);
+   events.push({action:key+(delta>0?' awarded':' spent'),before,after,at:new Date().toISOString(),actorUid:GM});
+   tx.update(ref,{resourceState:{...old,schemaVersion:1,revision:(old.revision||0)+1,counters,events},updatedAt:serverTimestamp()});
+  });
+ }catch(error){card.querySelector('.resourceError').textContent='Resource update failed: '+error.message}
+ finally{resourceBusy.delete(id);const data=lastRoster?.docs.find(d=>d.id===id)?.data();if(data)renderResources(card,data)}
+}
+const defaultHarm=()=>({marks:{brawn:false,agility:false,wits:false,presence:false},bloodied:false,rattled:false,desperate:false,dropped:false});
+async function setNarrativeState(card,action,apply){
+ const id=card.dataset.characterId;if(resourceBusy.has(id)||auth.currentUser?.uid!==GM)return;
+ resourceBusy.add(id);const error=card.querySelector('.resourceError');error.textContent='';
+ try{
+  const ref=doc(db,'campaigns','briar-road-test','characters',id);
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);if(!snap.exists())throw new Error('Character missing');
+   const data=snap.data();const old=data.resourceState||{schemaVersion:1,revision:0,counters:{spark:0,thread:2},events:[]};
+   const next=structuredClone(old);next.harm=next.harm||defaultHarm();next.vex=next.vex||{active:false,response:null};next.conditions=next.conditions||[];
+   const changed=apply(next,data);if(changed===false)return;
+   next.revision=(old.revision||0)+1;next.events=[...(old.events||[]).slice(-18),{action,at:new Date().toISOString(),actorUid:GM}];
+   tx.update(ref,{resourceState:next,updatedAt:serverTimestamp()});
+  });
+ }catch(e){error.textContent='Could not save: '+e.message}finally{resourceBusy.delete(id)}
+}
+function addAction(parent,label,fn){const b=el('button','narrativeButton',label);b.type='button';b.onclick=fn;parent.append(b);return b}
+async function initialiseResources(card){
+ const id=card.dataset.characterId;if(!id||resourceBusy.has(id))return;
+ const error=card.querySelector('.resourceError');resourceBusy.add(id);error.textContent='';
+ try{const ref=doc(db,'campaigns','briar-road-test','characters',id);
+ await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw Error('Character missing');
+ if(snap.data().resourceState){return}
+ const resourceState={schemaVersion:1,revision:0,counters:{spark:0,thread:2},harm:{marks:{brawn:false,agility:false,wits:false,presence:false},bloodied:false,rattled:false,desperate:false,dropped:false},vex:{active:false,response:null},conditions:[],events:[]};
+ tx.update(ref,{resourceState});});
+ }catch(e){error.textContent='Initialisation failed: '+e.message}finally{resourceBusy.delete(id)}
+}
+function renderNarrative(card,data){
+ const host=card.querySelector('.narrativeControls');if(!host)return;
+ host.replaceChildren();const state=data.resourceState||{},harm=state.harm||defaultHarm();harm.marks=harm.marks||defaultHarm().marks;
+ host.append(el('div','tag','Harm · GM controls'));
+ const marks=el('div','narrativeGroup');
+ for(const key of ['brawn','agility','wits','presence'])addAction(marks,(harm.marks[key]?'● ':'○ ')+key,()=>setNarrativeState(card,'Mark '+key,n=>{n.harm.marks[key]=!n.harm.marks[key]}));host.append(marks);
+ const states=el('div','narrativeGroup');
+ for(const key of ['bloodied','rattled','desperate','dropped'])addAction(states,(harm[key]?'● ':'○ ')+key,()=>setNarrativeState(card,'Toggle '+key,n=>{n.harm[key]=!n.harm[key]}));host.append(states);
+ host.append(el('div','tag','Vex'));
+ const vex=el('div','narrativeGroup');for(const key of ['fight','flight','freeze','freakout'])addAction(vex,(state.vex?.response===key?'● ':'')+key,()=>setNarrativeState(card,'Vex '+key,n=>{n.vex={active:true,response:key}}));
+ addAction(vex,'Clear Vex',()=>setNarrativeState(card,'Clear Vex',n=>{n.vex={active:false,response:null}}));host.append(vex);
+ host.append(el('div','tag','Conditions'));
+ const conds=el('div','narrativeConditions');for(const c of (state.conditions||[]).filter(c=>!c.resolved)){
+  const row=el('div','conditionRow');const title=el('span','',c.title);title.title=c.description||'';row.append(title);
+  addAction(row,'Resolve',()=>setNarrativeState(card,'Resolve '+c.title,n=>{const item=n.conditions.find(x=>x.id===c.id);if(item)item.resolved=true}));conds.append(row)
+ }
+ const title=el('input','conditionTitle');title.maxLength=30;title.placeholder='Short title';title.setAttribute('aria-label','Condition title');
+ const desc=el('textarea','conditionDescription');desc.placeholder='Description';desc.setAttribute('aria-label','Condition description');
+ const type=el('select','conditionType');for(const k of ['short-term','long-term','urgent','permanent']){const opt=el('option','',k);opt.value=k;type.append(opt)}
+ const add=addAction(conds,'Add condition',()=>{const text=title.value.trim();if(!text)return;setNarrativeState(card,'Add condition '+text,n=>{n.conditions.push({id:crypto.randomUUID(),title:text,description:desc.value.trim(),type:type.value,resolved:false,pool:null})})});
+ conds.insertBefore(title,add);conds.insertBefore(desc,add);conds.insertBefore(type,add);host.append(conds);
+ host.append(el('div','tag','Character fate'));
+ const fate=el('div','narrativeGroup');const status=data.status||'active',nature=data.nature||'alive';
+ if(status==='dead'){
+  for(const kind of ['alive','undead'])addAction(fate,'Restore as '+kind,()=>{if(!confirm('Restore '+(data.name||'character')+' as '+kind+'?'))return;const ref=doc(db,'campaigns','briar-road-test','characters',card.dataset.characterId);updateDoc(ref,{status:'active',nature:kind,updatedAt:serverTimestamp()}).catch(e=>card.querySelector('.resourceError').textContent=e.message)})
+ }else addAction(fate,'Declare Dead',()=>{if(!confirm('Declare '+(data.name||'character')+' Dead? Character information is preserved.'))return;const ref=doc(db,'campaigns','briar-road-test','characters',card.dataset.characterId);updateDoc(ref,{status:'dead',updatedAt:serverTimestamp()}).catch(e=>card.querySelector('.resourceError').textContent=e.message)});
+ host.append(fate);
+ const warnings=[];if(harm.bloodied)warnings.push('Bloodied');if(harm.rattled)warnings.push('Rattled');if(harm.desperate)warnings.push('Desperate');if(harm.dropped)warnings.push('Dropped');if(state.vex?.active)warnings.push('Vex');if((state.conditions||[]).some(x=>!x.resolved))warnings.push('Conditions');
+ const badge=card.querySelector('.resourceBadges');badge.textContent=warnings.join(' · ');badge.hidden=!warnings.length;
+ card.classList.toggle('undead',nature==='undead');
+ for(const [index,key] of ['brawn','agility','wits','presence'].entries()){const stat=card.querySelector('.stats')?.children[index]?.querySelector('strong');if(stat){stat.classList.toggle('marked',!!harm.marks[key]);stat.title=harm.marks[key]?'Marked: +1 Thorn on next '+key+' roll':''}}
+}
+function renderCharacter(card,c,id){
+  card.dataset.ownerUid=c.ownerUid||'';
+  card.dataset.characterName=c.name||'Character';
+  renderResources(card,c);const initButton=card.querySelector('.initResourceBtn');if(initButton)initButton.hidden=!!c.resourceState;
+  renderNarrative(card,c);
+  const controls=card.querySelector('.diceAdjust');controls.hidden=!c.ownerUid;
+  card.dataset.status=c.status||'active';
+  const action=card.querySelector('.archiveBtn');action.hidden=c.status==='dead';action.textContent=c.status==='retired'?'restore':'archive';action.onclick=()=>c.status==='retired'?restoreCharacter(id,c.name||'Character'):archiveCharacter(id,c.name||'Character');
+  setText(card,'.name',c.name||'Unnamed character');
+  setText(card,'.characterMeta',`${c.path||'No path'} · ${c.status||'unknown status'}`);
+  const backgrounds=Array.isArray(c.backgrounds)?c.backgrounds:[];
+  const wises=Array.isArray(c.wises)?c.wises:[];
+  setText(card,'.characterVantage',[...backgrounds,...wises].join(' · ')||'Not entered');
+  const bonds=Array.isArray(c.bonds)?c.bonds:[];
+  setText(card,'.characterBonds',bonds.map(b=>`${b.targetCharacterId||'Character'}: ${b.text||'Not entered'}`).join(' · ')||'No Bonds entered');
+  const stats=card.querySelector('.stats');
+  ['brawn','agility','wits','presence'].forEach((key,i)=>{
+    const el=stats.children[i].querySelector('strong');const value=String(c.attributes?.[key]??'–');if(el.textContent!==value)el.textContent=value;
+  });
+  setText(card,'.characterTalents',Array.isArray(c.talentIds)&&c.talentIds.length?c.talentIds.join(' · '):'None recorded');
+  const gear=Array.isArray(c.gear)?c.gear:[];
+  setText(card,'.characterGear',gear.map(g=>g.name||'Unnamed gear').join(' · ')||'None recorded');
+}
+function makeCharacterCard(id){
+  const card=el('article','card character');card.dataset.characterId=id;
+  const top=el('div','cardTop'),heading=el('div');
+  heading.append(el('div','name','Loading…'),el('div','muted characterMeta',''));
+  const btn=el('button','expand','Details');btn.setAttribute('aria-expanded','false');
+  const actions=el('div','cardActions'),menu=el('details','cardMenu'),toggle=el('summary','','⋯');toggle.setAttribute('aria-label','More character actions');menu.append(toggle);actions.append(btn,menu);top.append(heading,actions);card.append(top);
+  card.append(el('div','tag','Backgrounds & Wises'),el('div','text characterVantage',''),el('div','tag','Bonds'),el('div','text characterBonds',''));
+  const extra=el('div','extra');extra.hidden=true;extra.append(el('div','tag','Attributes'));
+  const stats=el('div','stats');
+  for(const key of ['brawn','agility','wits','presence']){
+    const stat=el('div','stat');stat.append(el('strong','','–'),el('span','',key[0].toUpperCase()+key.slice(1)));stats.append(stat);
+  }
+  extra.append(stats,el('div','tag','Unlocked talents'),el('div','text characterTalents',''),el('div','tag','Gear'),el('div','text characterGear',''));
+  const resourceBox=el('div','resourceBox');resourceBox.append(el('div','tag','Resources'));
+  const init=el('button','initResourceBtn','Initialise resources');init.onclick=()=>initialiseResources(card);init.hidden=true;resourceBox.append(init);
+  for(const [key,title] of [['spark','Spark'],['thread','Thread']]){
+    const row=el('div','resourceRow');row.append(el('span','',title));
+    const buttons=el('div','resourceButtons');
+    const minus=el('button','resourceButton','−');minus.dataset.resource=key;minus.dataset.delta='-1';minus.setAttribute('aria-label','Remove '+title);
+    const value=el('strong','resourceValue',key==='thread'?'2/2':'0/2');value.dataset.resource=key;
+    const plus=el('button','resourceButton','+');plus.dataset.resource=key;plus.dataset.delta='1';plus.setAttribute('aria-label','Add '+title);
+    minus.onclick=()=>changeResource(card,key,-1);plus.onclick=()=>changeResource(card,key,1);
+    buttons.append(minus,value,plus);row.append(buttons);resourceBox.append(row);
+  }
+  resourceBox.append(el('div','resourceError',''));extra.append(resourceBox);extra.append(el('div','narrativeControls',''));
+  card.append(extra);card.append(el('div','resourceBadges',''));
+  const controls=el('div','diceAdjust');
+  for(const [label,field,klass] of [['Bonus dice','bonusDice','bonusValue'],['Thorns','thorns','thornValue']]){
+    const row=el('div','adjustRow');row.append(el('span','adjustLabel',label));
+    const minus=el('button','','−');minus.dataset.field=field;minus.dataset.delta='-1';minus.setAttribute('aria-label','Remove '+label);
+    const value=el('span','adjustValue '+klass,field==='bonusDice'?'+0d':'0t');
+    const plus=el('button','','+');plus.dataset.field=field;plus.dataset.delta='1';plus.setAttribute('aria-label','Add '+label);
+    minus.onclick=()=>changeAdjustment(card.dataset.ownerUid,field,-1);
+    plus.onclick=()=>changeAdjustment(card.dataset.ownerUid,field,1);
+    row.append(minus,value,plus);controls.append(row);
+  }
+  controls.append(el('div','adjustStatus','Checking adjustment…'));
+  const clear=el('button','clearAdjust','Clear adjustment');clear.hidden=true;clear.onclick=()=>clearAdjustment(card.dataset.ownerUid);controls.append(clear);
+  card.append(controls);menu.append(el('button','archiveBtn','archive'));
+  btn.onclick=()=>{extra.hidden=!extra.hidden;btn.textContent=extra.hidden?'Details':'Collapse';btn.setAttribute('aria-expanded',String(!extra.hidden));if(extra.hidden)expandedCharacterIds.delete(id);else expandedCharacterIds.add(id)};
+  if(expandedCharacterIds.has(id)){extra.hidden=false;btn.textContent='Collapse';btn.setAttribute('aria-expanded','true')}
+  return card;
+}
+function showRoster(snapshot){
+ lastRoster=snapshot;
+ const host=$('characters'),all=snapshot.docs;
+ // 'Unassigned' means no owner UID, not 'offline'. Anonymous UIDs can persist after the browser closes.
+ const visible=all.filter(d=>archivedVisible?['retired','dead'].includes(d.data().status):
+    d.data().status==='active'&&($('showUnassigned').checked||!!d.data().ownerUid));
+ const ordered=visible.slice().sort((a,b)=>(a.data().name||'').localeCompare(b.data().name||''));
+ const ids=new Set(ordered.map(d=>d.id));
+ $('rosterInfo').textContent=`${all.filter(d=>d.data().status==='active'&&!!d.data().ownerUid).length} assigned active · ${all.filter(d=>d.data().status==='active'&&!d.data().ownerUid).length} unassigned · ${all.filter(d=>['retired','dead'].includes(d.data().status)).length} archived/dead`;
+ syncAdjustmentSubscriptions(new Set(ordered.filter(d=>d.data().status==='active').map(d=>d.data().ownerUid).filter(Boolean)));
+ for(const [id,card] of characterCards){if(!ids.has(id)){card.remove();characterCards.delete(id)}}
+ if(!ordered.length){host.replaceChildren(el('div','card muted',archivedVisible?'No archived characters.':'No matching active characters.'));return}
+ if(!characterCards.size)host.replaceChildren();
+ for(const [index,d] of ordered.entries()){
+   let card=characterCards.get(d.id);if(!card){card=makeCharacterCard(d.id);characterCards.set(d.id,card)}
+   renderCharacter(card,d.data(),d.id);
+   if(d.data().ownerUid)renderAdjustmentForUid(d.data().ownerUid);
+   const current=host.children[index];if(current!==card)host.insertBefore(card,current||null);
+ }
+}
+function watchCharacter(){
+  if(characterUnsubscribe){characterUnsubscribe();characterUnsubscribe=null}
+  $('characters').replaceChildren(el('div','card muted rosterPlaceholder','Loading active campaign characters…'));
+  characterCards.clear();
+  // Listen to the full campaign roster, then filter active records locally. This avoids needing a new composite index.
+  characterUnsubscribe=onSnapshot(collection(db,'campaigns','briar-road-test','characters'),showRoster,error=>{
+    $('characters').replaceChildren(el('div','card muted',`Character connection error: ${error.code||error.message}`));
+  });
+}
+const labels=['Disaster','Grim','Messy','Perfect','Critical Success'];
+function showRolls(snapshot){const feed=$('feed');feed.replaceChildren();if(snapshot.empty){feed.append(el('div','card muted','No rolls yet. Use Send test roll to verify the live feed.'));return}snapshot.docs.forEach((doc,i)=>{const r=doc.data(),card=el('article',`card roll ${i<2?'featured':''}`),top=el('div','cardTop');top.append(el('strong','',String(r.characterName||'Unknown')),el('span','timestamp',r.createdAt?.toDate?.().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})||'Just now'));const level=Number.isInteger(r.finalLevel)?r.finalLevel:1;card.append(top,el('div',`outcome ${['disaster','grim','messy','perfect','critical'][Math.max(0,Math.min(4,level))]}`,labels[level]||'Unknown'),el('div','dice',`Action dice (${Array.isArray(r.d6)?r.d6.length:0}d6): ${Array.isArray(r.d6)?r.d6.join(', '):'?'} · Thorn dice (${Array.isArray(r.d8)?r.d8.length:0}d8), results: ${Array.isArray(r.d8)&&r.d8.length?r.d8.join(', '):'none'}`),el('div','muted',`${r.cuts??0} cut(s) · ${r.source==='gm-test'?'GM test roll':'Player roll'}`));if(r.helpUid){const badge=el('div','helpDieBadge',`🎲 Help die: ${r.helpDie} · ${r.helpUid==='Gi4fak27duc37OfA5JiPTyAahfm1'?'Grom':'Thorne'}`);card.append(badge)}feed.append(card)})}
+let helpUnsub=null;
+function watchHelp(){if(helpUnsub)helpUnsub();let host=document.getElementById('helpRequests');if(!host){host=document.createElement('section');host.className='card';host.id='helpRequests';const heading=document.createElement('h3');heading.textContent='Help requests';host.append(heading);const list=document.createElement('div');list.id='helpList';host.append(list);document.getElementById('approvalList')?.parentElement?.after(host)}
+helpUnsub=onSnapshot(collection(db,'sessions',SESSION,'helpOffers'),snapshot=>{const list=document.getElementById('helpList');if(!list)return;list.replaceChildren();for(const d of snapshot.docs){const o=d.data();if(o.status!=='offered'&&o.status!=='approved')continue;const row=document.createElement('div');row.className='helpRow';const label=document.createElement('span');label.textContent=`${o.helperName} wants to Help ${o.targetName} (${o.status})`;row.append(label);if(o.status==='offered'){for(const [labelText,status] of [['Approve','approved'],['Decline','declined']]){const b=document.createElement('button');b.textContent=labelText;b.onclick=async()=>{b.disabled=true;try{await updateDoc(d.ref,{status,revision:o.revision+1})}catch(e){document.getElementById('error').textContent=e.message}finally{b.disabled=false}};row.append(b)}}list.append(row)}if(!list.children.length)list.textContent='No pending Help.'},e=>document.getElementById('error').textContent='Help listener: '+e.message)}
+onAuthStateChanged(auth,user=>{if(helpUnsub){helpUnsub();helpUnsub=null}if(unsubscribe){unsubscribe();unsubscribe=null}if(characterUnsubscribe){characterUnsubscribe();characterUnsubscribe=null}clearAdjustmentSubscriptions();lastRoster=null;clearApprovals('Sign in as GM to view requests.');const allowed=!!user&&user.uid===GM;$('login').hidden=!!user;$('logout').hidden=!user;$('roll').disabled=!allowed;$('account').textContent=user?`${user.email||'Google account'}${allowed?' · GM recognised':' · not authorised as GM'}`:'Sign in to access the session.';$('error').textContent='';if(!allowed){characterCards.clear();$('characters').replaceChildren(el('div','card muted','GM sign-in required.'));$('connection').textContent=user?'Access restricted':'Not signed in';$('feed').replaceChildren(el('div','card muted',user?'This account is not the designated GM.':'Sign in to load the session.'));return}$('connection').textContent='Connecting to Firestore…';watchCharacter();watchApprovals();watchHelp();const q=query(collection(db,'sessions',SESSION,'rolls'),orderBy('createdAt','desc'),limit(8));unsubscribe=onSnapshot(q,s=>{try{showRolls(s);$('connection').textContent='Live · Firestore connected'}catch(error){$('connection').textContent='Roll display error';$('error').textContent='Roll display failed: '+error.message;console.error(error)}},e=>{$('connection').textContent='Connection error';$('error').textContent=`Listener error: ${e.code||e.message}`})});
+$('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('error').textContent=`Sign-in failed: ${e.code||e.message}`}};$('logout').onclick=()=>signOut(auth).catch(e=>$('error').textContent=e.message);
+$('roll').onclick=async()=>{if(auth.currentUser?.uid!==GM)return;const name=$('tester').value.trim();if(!name){$('error').textContent='Enter a character name.';return}$('roll').disabled=true;$('error').textContent='';try{const d6=Array.from({length:3},()=>die(6)),d8=[die(8)],six=d6.filter(x=>x===6).length,base=six>=2?4:Math.max(...d6)===6?3:Math.max(...d6)>=4?2:1,cuts=d8.filter(x=>x>=7).length,final=base===4?4:Math.max(0,base-cuts);await addDoc(collection(db,'sessions',SESSION,'rolls'),{characterName:name,playerUid:auth.currentUser.uid,source:'gm-test',d6,d8,thornThreshold:7,baseLevel:base,finalLevel:final,cuts,createdAt:serverTimestamp(),schemaVersion:1});}catch(e){$('error').textContent=`Write failed: ${e.code||e.message}`}finally{$('roll').disabled=false}};
+</script></body></html>
