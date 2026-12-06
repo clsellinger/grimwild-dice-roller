@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Grimwild Player v0.9F</title><style>
+:root{font-family:system-ui,sans-serif;background:#131b19;color:#eee8d8}*{box-sizing:border-box}html,body{height:100%;margin:0}#app{height:100%;width:100%;border:0;display:block;padding-top:44px}#resources{position:fixed;z-index:20;top:0;left:0;right:0;min-height:44px;background:#1b3028;border-bottom:1px solid #4c7157;display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 12px;font-size:.82rem}#spendThread{padding:5px 9px;border:1px solid #6b886b;border-radius:7px;background:#375340;color:#e8f3dd;font:inherit;font-weight:700;cursor:pointer}#spendThread:disabled{opacity:.4;cursor:default}#resources strong{color:#c3e5a2}.muted{color:#c0cfbf}#narrative{position:fixed;z-index:19;top:44px;left:0;right:0;background:#21372b;border-bottom:1px solid #4c7157;padding:7px 12px;font-size:.78rem;display:flex;flex-wrap:wrap;gap:6px}#narrative[hidden]{display:none}#narrative .badge{border:1px solid #7c8b6d;border-radius:6px;padding:3px 7px}#narrative .marked{border-color:#a95c5c;color:#ffada6}#app.hasNarrative{padding-top:86px}#error{position:fixed;z-index:30;top:44px;left:0;right:0;text-align:center;background:#442d2d;color:#ffcec6;padding:6px;font-size:.78rem}[hidden]{display:none!important}
+</style></head><body><div id="resources" role="status"><span class="muted">Connecting resources…</span></div><div id="error" hidden></div><div id="narrative" hidden></div><iframe id="app" title="Grimwild permanent player application" src="./grimwild_permanent_player_integrated_v0_8k.html"></iframe><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyD-QVtIoO2TTy_7lvbR-Cm3b7aKZUZEocs',authDomain:'grimwild-companion.firebaseapp.com',projectId:'grimwild-companion',storageBucket:'grimwild-companion.firebasestorage.app',messagingSenderId:'1086234013587',appId:'1:1086234013587:web:c146c32549a374177fc266'};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);let unsubscribe=null,current=null,busy=false;const CAMPAIGN='briar-road-test';
+const box=document.getElementById('resources'),error=document.getElementById('error');
+function showError(e){error.hidden=false;error.textContent='Resource connection: '+(e.code||e.message||e)}
+function render(c){
+ current=c;
+ const narrative=document.getElementById('narrative'),frame=document.getElementById('app');narrative.replaceChildren();
+ const state=c.resourceState||{},harm=state.harm||{},marks=harm.marks||{};
+ for(const key of ['brawn','agility','wits','presence'])if(marks[key])addBadge('Marked '+key,true);
+ for(const key of ['bloodied','rattled','desperate','dropped'])if(harm[key])addBadge(key,false);
+ if(state.vex?.active)addBadge('Vex: '+(state.vex.response||'choose response'),false);
+ for(const condition of (state.conditions||[]).filter(x=>!x.resolved)){const badge=addBadge(condition.title,false);badge.title=condition.description||''}
+ if(c.nature==='undead')addBadge('☠ Undead',false);
+ if(c.status==='dead')addBadge('Dead · no ordinary rolling',true);
+ if(Object.values(marks).some(Boolean)||harm.bloodied||harm.rattled||harm.desperate||harm.dropped)addBadge('Harm dice integration pending',true);
+ narrative.hidden=!narrative.children.length;frame.classList.toggle('hasNarrative',!narrative.hidden);syncRollGuard(c);
+ // Old roller does not yet consume Marks or Spark; do not imply it does.
+ function addBadge(text,marked){const span=document.createElement('span');span.className='badge'+(marked?' marked':'');span.textContent=text;narrative.append(span);return span}
+const r=c.resourceState?.counters||{};
+ const spark=Math.max(0,Math.min(2,r.spark??0)),thread=Math.max(0,Math.min(2,r.thread??2));
+ box.replaceChildren();
+ const sparkText=document.createElement('span');sparkText.innerHTML='<strong>Spark: </strong>'+Array.from({length:2},(_,i)=>i<spark?'✦':'○').join(' ');box.append(sparkText);
+ const threadText=document.createElement('span');threadText.innerHTML='<strong>Thread: </strong>'+Array.from({length:2},(_,i)=>i<thread?'●':'○').join(' ');box.append(threadText);
+ const button=document.createElement('button');button.id='spendThread';button.textContent=busy?'Spending…':'Spend 1';button.disabled=busy||thread===0;button.setAttribute('aria-label','Spend one Thread');button.onclick=spendThread;box.append(button);
+}
+async function spendThread(){
+ const user=auth.currentUser;if(busy||!user||user.isAnonymous||!current)return;
+ busy=true;error.hidden=true;render(current);
+ const charRef=doc(db,'campaigns',CAMPAIGN,'characters','player-'+user.uid);
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(charRef);if(!snap.exists())throw new Error('Character not found');
+   const state=snap.data().resourceState;
+   if(!state||state.schemaVersion!==1)throw new Error('Resources must first be initialised by the GM');
+   const before=state.counters?.thread;
+   if(!Number.isInteger(before)||before<1||before>2)throw new Error('No Thread available');
+   const rev=state.revision||0;
+   const eventRef=doc(db,'campaigns',CAMPAIGN,'characters','player-'+user.uid,'resourceEvents','thread-'+(rev+1));
+   tx.update(charRef,{'resourceState.counters.thread':before-1,'resourceState.revision':rev+1});
+   tx.set(eventRef,{type:'thread_spent',actorUid:user.uid,before,after:before-1,revision:rev+1,createdAt:serverTimestamp()});
+  });
+ }catch(e){showError(e)}finally{busy=false;if(current)render(current)}
+}
+function syncRollGuard(c){try{const button=document.getElementById('app').contentDocument?.getElementById('rollButton');if(!button)return;const h=c.resourceState?.harm||{},marked=Object.values(h.marks||{}).some(Boolean);const blocked=c.status==='dead'||h.dropped||marked||h.bloodied||h.rattled||h.desperate;button.disabled=blocked;button.title=blocked?'Resource-aware rolling is not yet connected. Use the previous version for ordinary rolls without Harm.':''}catch{}}
+document.getElementById('app').addEventListener('load',()=>{if(current)syncRollGuard(current)});
+onAuthStateChanged(auth,user=>{if(unsubscribe){unsubscribe();unsubscribe=null}current=null;document.getElementById('narrative').hidden=true;document.getElementById('app').classList.remove('hasNarrative');error.hidden=true;if(!user||user.isAnonymous){box.textContent='Sign in to the player app below to load resources.';return}box.textContent='Loading resources…';unsubscribe=onSnapshot(doc(db,'campaigns','briar-road-test','characters','player-'+user.uid),snap=>{if(!snap.exists()){box.textContent='No character connected yet.';return}render(snap.data())},showError)});
+</script></body></html>
