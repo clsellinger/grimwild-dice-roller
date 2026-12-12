@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+}
+
+main {
+  margin: 0 auto;
+  max-width: 38rem;
+}
+
+label, input {
+  display: block;
+}
+
+input {
+  box-sizing: border-box;
+  margin: 0.3rem 0 1rem;
+  max-width: 100%;
+  padding: 0.5rem;
+  width: 24rem;
+}
+
+button {
+  cursor: pointer;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0.6rem;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+#error {
+  color: #d34b4b;
+}

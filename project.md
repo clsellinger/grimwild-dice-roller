@@ -149,7 +149,7 @@ Initial work:
 - Development branch created: rebuild.
 - Architectural direction agreed.
 - Repository documentation being established.
-- New implementation not yet started.
+- Isolated application shell, shared Firebase configuration and authentication foundation added on the rebuild branch; Firebase integration still requires testing with a separate test project.
 - Production v0.12 remains the reference implementation.
 
 Update this section whenever a development milestone is completed.

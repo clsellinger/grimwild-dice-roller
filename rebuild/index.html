@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grimwild Companion — Rebuild</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Grimwild Companion</h1>
+    <p>Rebuild foundation</p>
+    <p id="status" role="status">Starting…</p>
+    <p id="error" role="alert"></p>
+    <section id="signed-out" hidden>
+      <h2>Sign in</h2>
+      <form id="email-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div class="actions">
+          <button type="submit">Sign in</button>
+          <button id="register" type="button">Create account</button>
+          <button id="reset" type="button">Reset password</button>
+        </div>
+      </form>
+      <button id="google" type="button">Sign in with Google</button>
+    </section>
+    <section id="signed-in" hidden>
+      <h2>My Campaigns</h2>
+      <p>Signed in as <span id="identity"></span>.</p>
+      <p>Campaigns are not available in this foundation yet.</p>
+      <button id="sign-out" type="button">Sign out</button>
+    </section>
+  </main>
+</body>
+</html>
