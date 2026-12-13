@@ -1,7 +1,7 @@
 # Grimwild Companion: Data Model
 
 **Status:** Canonical design for the `rebuild` branch; not yet implemented or tested.  
-**Related documents:** `PROJECT.md`, `GAME_RULES.md`, `.github/copilot-instructions.md`.
+**Related documents:** `project.md`, `game_rules.md`. (`.github/copilot-instructions.md` is planned but not yet present.)
 
 ## 1. Purpose and principles
 
@@ -147,7 +147,7 @@ An authenticated user enters a code, creates a pending request, and waits for GM
 | `createdAt` | timestamp | Server timestamp |
 | `updatedAt` | timestamp | Server timestamp |
 
-The exact nested rules mechanics and limits are defined by `GAME_RULES.md`. Attributes use the Community Edition's starting range and allocation rules; later changes require valid progression or authorized GM operations.
+The exact nested rules mechanics and limits are defined by `game_rules.md`. Attributes use the Community Edition's starting range and allocation rules; later changes require valid progression or authorized GM operations.
 
 ### Persistent vs temporary
 
@@ -282,7 +282,7 @@ Rolls are historical records; ordinary players cannot rewrite them. Shared notif
 | `updatedAt` | timestamp | Server timestamp |
 | `consumedRollId` | string or null | Linked roll |
 
-Help is **between characters**, not merely user accounts. Both characters must actively participate. The helper must control the helping character; the recipient must control the target. A consumed request cannot be reused. See `GAME_RULES.md` for the assistance die and shared-risk rules.
+Help is **between characters**, not merely user accounts. Both characters must actively participate. The helper must control the helping character; the recipient must control the target. A consumed request cannot be reused. See `game_rules.md` for the assistance die and shared-risk rules.
 
 ## 12. GM adjustments
 

@@ -1,3 +1,16 @@
+const SIGN_IN_FAILED = "Unable to sign in. Please check your email address and password and try again.";
+const CREDENTIAL_ERRORS = new Set([
+  "auth/invalid-credential", "auth/invalid-login-credentials",
+  "auth/wrong-password", "auth/user-not-found"
+]);
+
+function describeError(failure, signingIn) {
+  if (signingIn && CREDENTIAL_ERRORS.has(failure && failure.code)) return SIGN_IN_FAILED;
+  const message = failure && failure.message;
+  if (!message || /^Firebase: /.test(message)) return "Authentication failed. Please try again.";
+  return message;
+}
+
 export function startAuthUI(document, auth) {
   const get = id => document.getElementById(id);
   const status = get("status");
@@ -16,7 +29,7 @@ export function startAuthUI(document, auth) {
     status.textContent = user ? "Signed in." : "Not signed in.";
   }
 
-  async function perform(action, success) {
+  async function perform(action, success, signingIn = false) {
     if (busy) return;
     busy = true;
     buttons.forEach(button => { button.disabled = true; });
@@ -25,7 +38,7 @@ export function startAuthUI(document, auth) {
       await action();
       if (success) status.textContent = success;
     } catch (failure) {
-      error.textContent = failure.message || "Authentication failed. Please try again.";
+      error.textContent = describeError(failure, signingIn);
     } finally {
       busy = false;
       buttons.forEach(button => { button.disabled = false; });
@@ -40,7 +53,7 @@ export function startAuthUI(document, auth) {
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    perform(() => auth.signIn(email.value.trim(), password.value));
+    perform(() => auth.signIn(email.value.trim(), password.value), undefined, true);
   });
   get("register").addEventListener("click", () => {
     if (form.reportValidity()) perform(() => auth.register(email.value.trim(), password.value));
