@@ -1,5 +1,6 @@
 import { firebaseConfig, isConfigured } from "./config.js";
 import { startAuthUI } from "./ui.js";
+import { startCampaignUI } from "./campaigns-ui.js";
 
 const status = document.getElementById("status");
 
@@ -8,8 +9,8 @@ if (!isConfigured(firebaseConfig)) {
 } else {
   try {
     const { initializeFirebase } = await import("./firebase.js");
-    const { auth } = initializeFirebase(firebaseConfig);
-    startAuthUI(document, auth);
+    const { auth, campaigns } = initializeFirebase(firebaseConfig);
+    startAuthUI(document, auth, startCampaignUI(document, campaigns));
   } catch {
     status.textContent = "Could not initialize Firebase. Check your configuration and connection.";
   }

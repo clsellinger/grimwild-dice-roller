@@ -2,14 +2,16 @@
 
 This separate static application is a starting point, not a replacement for the
 working v0.12 application. It contains Firebase initialization and Google and
-email/password authentication only. Campaigns, profiles, characters, gameplay,
-Firestore security rules and migration are not implemented.
+email/password authentication plus campaign creation and membership (join codes,
+requests, GM approval, My Campaigns). Characters, gameplay, and migration are not
+implemented.
 
 ## Status
 
 `src/config.js` is configured for the **staging** Firebase project
 (`grimwild-companion-staging`), with Google and Email/Password providers
-enabled. Firestore exists with deny-all rules and is not used.
+enabled. Firestore rules and indexes for this milestone are in `firestore.rules` and
+`firestore.indexes.json`; **they have not been deployed** (see below).
 
 - Verified: unit tests pass; the pinned Firebase 13.4.0 CDN modules
   (`firebase-app`, `firebase-auth`, `firebase-firestore`) resolve; the page
@@ -49,14 +51,35 @@ Do not deploy this partial rebuild over the existing application. Before any
 future Firestore feature is deployed, implement and emulator-test rules for
 the data model's authorization requirements.
 
+## Firestore rules and indexes (not yet deployed)
+
+`firebase.json` has no default project and there is no `.firebaserc`, so every
+deploy must name its target explicitly. Deploy to staging only, after review:
+
+```
+firebase deploy --only firestore:rules,firestore:indexes --project grimwild-companion-staging
+```
+
+The two collection-group field overrides in `firestore.indexes.json` (`members.uid`
+and `joinRequests.uid`) power My Campaigns; without them that screen fails.
+Index builds can take a few minutes. Never deploy these to production from this branch.
+
 ## Automated tests
 
-With Node.js 22.7 or later, from this directory run:
+With Node.js 22.7 or later, from this directory run unit tests (fakes, no install):
 
 ```
 node --test test/*.test.mjs
 ```
 
-The tests exercise the authentication adapter and UI with fakes; they do not
-verify Firebase configuration, provider setup, real network behavior or
-Firestore security rules.
+Rules tests run the real rules and campaign service against the Firestore emulator
+(`demo-` project; touches no real Firebase project). They need Java 21+ and dev tooling:
+
+```
+npm install
+npm run test:rules
+```
+
+The tests do not verify Firebase configuration, provider setup, or real network
+behavior; the deployed staging rules still need a manual end-to-end check with
+two accounts.

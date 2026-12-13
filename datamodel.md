@@ -119,6 +119,9 @@ Only approved members can access private campaign records. A selected character 
 | `requestedAt` | timestamp | Server timestamp |
 | `reviewedAt` | timestamp or null | Review time |
 | `reviewedBy` | string or null | GM UID |
+| `displayName` | string | Optional cached applicant name (display only, max 100 chars) so the GM can identify the applicant |
+
+Implementation notes (campaign membership milestone): My Campaigns uses collection-group queries on `members.uid` and `joinRequests.uid` (field overrides in `rebuild/firestore.indexes.json`). A rejected applicant may request again; pending/approved requests cannot be duplicated. Approval writes the request update and the member document in one transaction, and rules require both. Members cannot be removed or edited yet.
 
 An authenticated user enters a code, creates a pending request, and waits for GM approval. Approval creates membership and updates the request atomically. Handle duplicate requests and approvals idempotently. Pending applicants must not gain private campaign access.
 

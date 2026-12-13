@@ -1,0 +1,138 @@
+rules_version = '2';
+
+// Campaign creation and membership rules for the rebuild (see datamodel.md).
+// Membership and role live in campaigns/{id}/members/{uid}; an invitation code
+// only maps to a campaign ID and never grants access to campaign data.
+// Anything not matched here (users, characters, sessions, ...) is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(campaignId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isGm(campaignId) {
+      return isMember(campaignId)
+        && get(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(request.auth.uid)).data.role == 'gm';
+    }
+
+    function validCode(code) {
+      return code is string && code.matches('^[a-z]{2,12}-[a-z]{2,12}$');
+    }
+
+    // Join codes: lookup by exact code only (no listing). Created in the same
+    // batch/transaction as the campaign, never changed or deleted by clients.
+    match /campaignCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && validCode(code)
+        && request.resource.data.keys().hasOnly(['campaignId', 'createdAt'])
+        && request.resource.data.campaignId is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.joinCode == code
+        && getAfter(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.gmUid == request.auth.uid;
+    }
+
+    match /campaigns/{campaignId} {
+      allow read: if isMember(campaignId);
+
+      // The creator becomes GM and approved member in the same operation.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'name', 'gmUid', 'allowExistingCharacters', 'joinCode',
+          'currentSessionId', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.gmUid == request.auth.uid
+        && request.resource.data.allowExistingCharacters == false
+        && validCode(request.resource.data.joinCode)
+        && request.resource.data.currentSessionId == null
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/campaignCodes/$(request.resource.data.joinCode)).data.campaignId == campaignId
+        && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(request.auth.uid)).data.role == 'gm'
+        && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(request.auth.uid)).data.status == 'approved';
+
+      match /members/{userId} {
+        allow get: if signedIn() && (userId == request.auth.uid || isGm(campaignId));
+        allow list: if signedIn() && isGm(campaignId);
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'role', 'status', 'joinedAt', 'selectedCharacterId'])
+          && request.resource.data.uid == userId
+          && request.resource.data.status == 'approved'
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.selectedCharacterId == null
+          && (
+            // Creator: only while creating the campaign they are GM of.
+            (userId == request.auth.uid
+              && request.resource.data.role == 'gm'
+              && !exists(/databases/$(database)/documents/campaigns/$(campaignId))
+              && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)).data.gmUid == request.auth.uid)
+            // Player: only a GM of this campaign, approving a pending request.
+            || (request.resource.data.role == 'player'
+              && isGm(campaignId)
+              && get(/databases/$(database)/documents/campaigns/$(campaignId)/joinRequests/$(userId)).data.status == 'pending'
+              && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)/joinRequests/$(userId)).data.status == 'approved')
+          );
+      }
+
+      match /joinRequests/{userId} {
+        allow get: if signedIn() && (userId == request.auth.uid || isGm(campaignId));
+        allow list: if signedIn() && isGm(campaignId);
+
+        allow create: if signedIn()
+          && userId == request.auth.uid
+          && exists(/databases/$(database)/documents/campaigns/$(campaignId))
+          && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.status == 'active'
+          && !exists(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(userId))
+          && validPendingRequest(userId);
+
+        allow update: if signedIn() && (
+          // Applicant re-requests after a rejection.
+          (userId == request.auth.uid
+            && resource.data.status == 'rejected'
+            && !exists(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(userId))
+            && validPendingRequest(userId))
+          // GM reviews a pending request; approval must create the membership.
+          || (isGm(campaignId)
+            && resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+            && request.resource.data.status in ['approved', 'rejected']
+            && request.resource.data.reviewedAt == request.time
+            && request.resource.data.reviewedBy == request.auth.uid
+            && (request.resource.data.status == 'rejected'
+              || (getAfter(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(userId)).data.role == 'player'
+                && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)/members/$(userId)).data.status == 'approved')))
+        );
+
+        function validPendingRequest(userId) {
+          return request.resource.data.keys().hasOnly(['uid', 'displayName', 'status', 'requestedAt', 'reviewedAt', 'reviewedBy'])
+            && request.resource.data.uid == userId
+            && request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 100
+            && request.resource.data.status == 'pending'
+            && request.resource.data.requestedAt == request.time
+            && request.resource.data.reviewedAt == null
+            && request.resource.data.reviewedBy == null;
+        }
+      }
+    }
+
+    // "My Campaigns": a user may query only their own membership/request records.
+    match /{path=**}/members/{userId} {
+      allow list: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /{path=**}/joinRequests/{userId} {
+      allow list: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

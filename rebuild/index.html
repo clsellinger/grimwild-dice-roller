@@ -10,7 +10,7 @@
 <body>
   <main>
     <h1>Grimwild Companion</h1>
-    <p>Rebuild foundation</p>
+    <p>Rebuild: authentication and campaign membership</p>
     <p id="status" role="status">Starting…</p>
     <p id="error" role="alert"></p>
     <section id="signed-out" hidden>
@@ -31,7 +31,22 @@
     <section id="signed-in" hidden>
       <h2>My Campaigns</h2>
       <p>Signed in as <span id="identity"></span>.</p>
-      <p>Campaigns are not available in this foundation yet.</p>
+      <p id="campaign-message" role="status"></p>
+      <ul id="campaign-list"></ul>
+      <p id="campaign-empty" hidden>You are not in any campaigns yet. Create one or join with a code.</p>
+      <ul id="request-list"></ul>
+      <h3>Create a campaign</h3>
+      <form id="create-form">
+        <label for="campaign-name">Campaign name</label>
+        <input id="campaign-name" maxlength="80" required>
+        <button type="submit">Create campaign</button>
+      </form>
+      <h3>Join a campaign</h3>
+      <form id="join-form">
+        <label for="join-code">Join code (two words, e.g. amber-falcon)</label>
+        <input id="join-code" autocomplete="off" required>
+        <button type="submit">Request to join</button>
+      </form>
       <button id="sign-out" type="button">Sign out</button>
     </section>
   </main>
