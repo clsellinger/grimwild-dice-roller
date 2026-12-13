@@ -153,6 +153,7 @@ Initial work:
 - The rebuild app is configured for the separate staging Firebase project (grimwild-companion-staging); Google and email/password providers are enabled, and Firestore is unused (deny-all rules).
 - Verified: automated unit tests (fakes) pass; Firebase SDK 13.4.0 CDN modules resolve; the page loads in headless Chrome, initialises Firebase and reports "Not signed in." without console errors.
 - Manual interactive testing by the user passed: registration, sign-in/out, session persistence, password reset email, Google sign-in, and cancelled-popup retry. Failed-credential errors now show a generic message (no account-existence leak).
+- Campaign creation and membership implemented in rebuild/ (campaigns, two-word join codes, join requests, GM approve/reject, My Campaigns) with Firestore rules and indexes in rebuild/firestore.rules and rebuild/firestore.indexes.json. Automated: unit tests and Firestore-emulator rules tests pass. NOT yet deployed to staging and not manually tested against staging; characters and gameplay are not implemented.
 - Production v0.12 remains the reference implementation.
 
 Update this section whenever a development milestone is completed.

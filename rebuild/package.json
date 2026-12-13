@@ -1,0 +1,15 @@
+{
+  "name": "grimwild-rebuild",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tooling for the rebuild; the application itself has no npm dependencies.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-grimwild-rules \"node --test rules-test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

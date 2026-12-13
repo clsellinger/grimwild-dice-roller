@@ -11,7 +11,7 @@ function describeError(failure, signingIn) {
   return message;
 }
 
-export function startAuthUI(document, auth) {
+export function startAuthUI(document, auth, onUser = () => {}) {
   const get = id => document.getElementById(id);
   const status = get("status");
   const error = get("error");
@@ -27,6 +27,7 @@ export function startAuthUI(document, auth) {
     get("identity").textContent = user ? (user.displayName || user.email || "your account") : "";
     password.value = "";
     status.textContent = user ? "Signed in." : "Not signed in.";
+    onUser(user);
   }
 
   async function perform(action, success, signingIn = false) {
