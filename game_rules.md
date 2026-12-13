@@ -1211,21 +1211,21 @@ Its mechanics must be checked against this document before reuse.
 
 Changes to gameplay mechanics must update:
 
-1. GAME_RULES.md.
+1. game_rules.md.
 2. Relevant application code.
 3. Relevant automated tests.
-4. DATA_MODEL.md, where the change affects persistent data.
+4. datamodel.md, where the change affects persistent data.
 
 ## 31. Related documentation
 
-**PROJECT.md**
+**project.md**
 
 Project purpose, architecture and development workflow.
 
-**DATA_MODEL.md**
+**datamodel.md**
 
 Canonical Firestore structures, relationships and ownership.
 
-**.github/copilot-instructions.md**
+**.github/copilot-instructions.md** (planned; not yet present in the repository)
 
 Repository-specific instructions for coding agents.

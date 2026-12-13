@@ -125,10 +125,10 @@ Do not deploy partial rebuilds over the working application.
 
 ## Project reference files
 
-- PROJECT.md: Project purpose, architecture and development status.
-- DATA_MODEL.md: Firestore collections, records and relationships.
-- GAME_RULES.md: Authoritative gameplay mechanics and resource behaviour.
-- .github/copilot-instructions.md: Instructions for repository coding agents.
+- project.md: Project purpose, architecture and development status.
+- datamodel.md: Firestore collections, records and relationships.
+- game_rules.md: Authoritative gameplay mechanics and resource behaviour.
+- .github/copilot-instructions.md: Instructions for repository coding agents (planned; not yet present).
 
 ## Current milestone
 
@@ -149,7 +149,10 @@ Initial work:
 - Development branch created: rebuild.
 - Architectural direction agreed.
 - Repository documentation being established.
-- Isolated application shell, shared Firebase configuration and authentication foundation added on the rebuild branch; Firebase integration still requires testing with a separate test project.
+- Isolated application shell, shared Firebase configuration and authentication foundation added on the rebuild branch.
+- The rebuild app is configured for the separate staging Firebase project (grimwild-companion-staging); Google and email/password providers are enabled, and Firestore is unused (deny-all rules).
+- Verified: automated unit tests (fakes) pass; Firebase SDK 13.4.0 CDN modules resolve; the page loads in headless Chrome, initialises Firebase and reports "Not signed in." without console errors.
+- Not yet verified: interactive login (registration, sign-in/out, session persistence, password reset, Google popup, failed credentials, cancelled popup) — pending manual user testing.
 - Production v0.12 remains the reference implementation.
 
 Update this section whenever a development milestone is completed.

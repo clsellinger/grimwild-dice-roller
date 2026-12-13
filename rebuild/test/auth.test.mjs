@@ -5,7 +5,10 @@ import { firebaseConfig, isConfigured } from "../src/config.js";
 import { startAuthUI } from "../src/ui.js";
 
 test("configuration requires a separate Firebase project's essential settings", () => {
-  assert.equal(isConfigured(firebaseConfig), false);
+  assert.equal(isConfigured(firebaseConfig), true);
+  assert.equal(firebaseConfig.projectId, "grimwild-companion-staging");
+  assert.equal(isConfigured({ apiKey: "", authDomain: "", projectId: "", appId: "" }), false);
+  assert.equal(isConfigured({ ...firebaseConfig, apiKey: "" }), false);
   const config = { apiKey: "key", authDomain: "test.example", projectId: "test", appId: "app" };
   assert.equal(isConfigured(config), true);
   assert.equal(isConfigured({ ...config, projectId: " " }), false);

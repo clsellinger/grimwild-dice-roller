@@ -5,11 +5,25 @@ working v0.12 application. It contains Firebase initialization and Google and
 email/password authentication only. Campaigns, profiles, characters, gameplay,
 Firestore security rules and migration are not implemented.
 
+## Status
+
+`src/config.js` is configured for the **staging** Firebase project
+(`grimwild-companion-staging`), with Google and Email/Password providers
+enabled. Firestore exists with deny-all rules and is not used.
+
+- Verified: unit tests pass; the pinned Firebase 13.4.0 CDN modules
+  (`firebase-app`, `firebase-auth`, `firebase-firestore`) resolve; the page
+  loads in headless Chrome, initialises Firebase and shows "Not signed in."
+  with no console errors.
+- **Not yet verified:** real interactive sign-in flows (see manual checks
+  below). These are pending user verification.
+
 ## Local setup
 
-1. Create a separate Firebase **test** project and register a web app. Do not
-   use the production project or weaken its security rules.
-2. Copy the web app's Firebase configuration values into `src/config.js`.
+1. Staging is already configured. To use another project, create a separate
+   Firebase **test** project and register a web app. Never use the production
+   project or weaken its security rules.
+2. If changing projects, copy the web app's Firebase configuration values into `src/config.js`.
    Firebase web configuration is public client configuration, not an
    authorization mechanism; never put service-account keys or other secrets
    there.
