@@ -15,8 +15,10 @@ enabled. Firestore exists with deny-all rules and is not used.
   (`firebase-app`, `firebase-auth`, `firebase-firestore`) resolve; the page
   loads in headless Chrome, initialises Firebase and shows "Not signed in."
   with no console errors.
-- **Not yet verified:** real interactive sign-in flows (see manual checks
-  below). These are pending user verification.
+- Manual interactive testing by the user passed: registration, sign-in/out,
+  session persistence, password reset email, Google sign-in and cancelled
+  popup retry. Wrong-password/unknown-email sign-in shows one generic message
+  (covered by unit tests; re-check manually after this change).
 
 ## Local setup
 

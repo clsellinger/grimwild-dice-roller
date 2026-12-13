@@ -70,10 +70,12 @@ test("authentication UI responds to state and handles sign in, reset, and errors
   const { elements: e, document } = fixture();
   let observer;
   let observerError;
+  const SIGN_IN_FAILED = "Unable to sign in. Please check your email address and password and try again.";
+  let signInError = () => Object.assign(new Error("Firebase: Error (auth/invalid-credential)."), { code: "auth/invalid-credential" });
   const calls = [];
   const auth = {
     observe(next, error) { observer = next; observerError = error; },
-    async signIn(...args) { calls.push(["signIn", ...args]); throw new Error("Invalid credentials"); },
+    async signIn(...args) { calls.push(["signIn", ...args]); throw signInError(); },
     async register(...args) { calls.push(["register", ...args]); },
     async resetPassword(...args) { calls.push(["reset", ...args]); },
     async signInWithGoogle() { calls.push(["google"]); },
@@ -88,7 +90,18 @@ test("authentication UI responds to state and handles sign in, reset, and errors
   e["email-form"].fire("submit");
   await settle();
   assert.deepEqual(calls[0], ["signIn", "a@example.com", "wrong"]);
-  assert.equal(e.error.textContent, "Invalid credentials");
+  assert.equal(e.error.textContent, SIGN_IN_FAILED);
+  for (const code of ["auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"]) {
+    signInError = () => Object.assign(new Error(`Firebase: Error (${code}).`), { code });
+    e["email-form"].fire("submit");
+    await settle();
+    assert.equal(e.error.textContent, SIGN_IN_FAILED);
+  }
+  signInError = () => Object.assign(new Error("Firebase: Error (auth/too-many-requests)."), { code: "auth/too-many-requests" });
+  e["email-form"].fire("submit");
+  await settle();
+  assert.equal(e.error.textContent, "Authentication failed. Please try again.");
+  calls.length = 1;
   e.register.fire("click");
   await settle();
   assert.deepEqual(calls[1], ["register", "a@example.com", "wrong"]);

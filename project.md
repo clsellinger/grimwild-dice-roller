@@ -152,7 +152,7 @@ Initial work:
 - Isolated application shell, shared Firebase configuration and authentication foundation added on the rebuild branch.
 - The rebuild app is configured for the separate staging Firebase project (grimwild-companion-staging); Google and email/password providers are enabled, and Firestore is unused (deny-all rules).
 - Verified: automated unit tests (fakes) pass; Firebase SDK 13.4.0 CDN modules resolve; the page loads in headless Chrome, initialises Firebase and reports "Not signed in." without console errors.
-- Not yet verified: interactive login (registration, sign-in/out, session persistence, password reset, Google popup, failed credentials, cancelled popup) — pending manual user testing.
+- Manual interactive testing by the user passed: registration, sign-in/out, session persistence, password reset email, Google sign-in, and cancelled-popup retry. Failed-credential errors now show a generic message (no account-existence leak).
 - Production v0.12 remains the reference implementation.
 
 Update this section whenever a development milestone is completed.
